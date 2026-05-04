@@ -1,26 +1,49 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import { usePokemonList } from "./hooks/usePokemonList";
+import { usePokemonDetail } from "./hooks/usePokemonDetail";
+import PokemonList from "./components/PokemonList";
+import PokemonDetail from "./components/PokemonDetail";
 
-function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
+export default function App() {
+    const { list, loading } = usePokemonList();
+    const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
+    const { pokemon, loading: loadingDetail } = usePokemonDetail(selectedUrl);
+
+    const [search, setSearch] = useState("");
+
+    const filteredList = list.filter((p) =>
+        p.name.toLowerCase().includes(search.toLowerCase())
+    );
+
+    return (
+        <div>
+            {!selectedUrl && (
+                <>
+                    <input
+                        className="search-input"
+                        type="text"
+                        placeholder="Search Pokémon..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+
+
+                    {loading ? (
+                        <p>Loading list...</p>
+                    ) : (
+                        <PokemonList list={filteredList} onSelect={setSelectedUrl} />
+                    )}
+                </>
+            )}
+
+            {selectedUrl && loadingDetail && <p>Loading details...</p>}
+
+            {pokemon && (
+                <PokemonDetail
+                    pokemon={pokemon}
+                    onBack={() => setSelectedUrl(null)}
+                />
+            )}
+        </div>
+    );
 }
-
-export default App;
